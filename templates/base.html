@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fruit Supplier</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('username') %}
+<header class="topbar">
+  <div class="brand"><div class="logo">FS</div><div><strong>Fruit Supplier</strong><span>Management System</span></div></div>
+  <div class="user"><span>{{ session.username }} · {{ session.name }}</span><a class="btn secondary" href="{{ url_for('logout') }}">Выйти</a></div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <a href="{{ url_for('dashboard') }}" class="navitem">Главная</a>
+    <a href="{{ url_for('suppliers') }}" class="navitem">Поставщики</a>
+    <a href="{{ url_for('orders') }}" class="navitem">Заказы</a>
+    {% if session.role != 'buyer' %}<a href="{{ url_for('finance') }}" class="navitem">Финансы</a>{% endif %}
+    {% if session.role == 'director' %}<a href="{{ url_for('history') }}" class="navitem">История изменений</a>{% endif %}
+  </aside>
+  <main class="content">
+{% else %}
+<main class="login-page">
+{% endif %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="messages">{% for c,m in messages %}<div class="alert {{ c }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+{% if session.get('username') %}
+  </main>
+</div>
+
+<div class="ai-widget" id="aiWidget">
+  <div class="ai-header">
+    <span>ИИ-помощник</span>
+    <button type="button" id="aiClose" aria-label="Закрыть">×</button>
+  </div>
+  <div class="ai-body" id="aiBody">
+    <div class="ai-message muted">Можно спросить: «какой клиент принёс больше всего прибыли?»</div>
+  </div>
+  <div class="ai-input-row">
+    <input id="aiInput" placeholder="Задать вопрос...">
+    <button type="button" id="aiSend">➤</button>
+  </div>
+</div>
+<button class="ai-open hidden" id="aiOpen" type="button">ИИ</button>
+
+<script>
+function isTypingNow(){
+  const el = document.activeElement;
+  return el && ['INPUT','TEXTAREA','SELECT'].includes(el.tagName);
+}
+function refreshSafely(){
+  if (!isTypingNow()) location.reload();
+}
+setInterval(refreshSafely, 15000);
+try {
+  const socket = io();
+  socket.on('data_changed', () => setTimeout(refreshSafely, 500));
+} catch(e) {}
+
+const aiWidget = document.getElementById('aiWidget');
+const aiOpen = document.getElementById('aiOpen');
+const aiClose = document.getElementById('aiClose');
+const aiSend = document.getElementById('aiSend');
+const aiInput = document.getElementById('aiInput');
+const aiBody = document.getElementById('aiBody');
+function addAiMessage(text, cls){
+  const div = document.createElement('div');
+  div.className = 'ai-message ' + (cls || '');
+  div.textContent = text;
+  aiBody.appendChild(div);
+  aiBody.scrollTop = aiBody.scrollHeight;
+}
+aiClose.onclick = () => { aiWidget.classList.add('hidden'); aiOpen.classList.remove('hidden'); };
+aiOpen.onclick = () => { aiWidget.classList.remove('hidden'); aiOpen.classList.add('hidden'); };
+async function sendAi(){
+  const text = aiInput.value.trim();
+  if(!text) return;
+  addAiMessage(text, 'user');
+  aiInput.value = '';
+  try {
+    const res = await fetch('/assistant', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message:text})});
+    const data = await res.json();
+    addAiMessage(data.answer || 'Нет ответа.', 'bot');
+  } catch(e) { addAiMessage('Не удалось получить ответ.', 'bot'); }
+}
+aiSend.onclick = sendAi;
+aiInput.addEventListener('keydown', e => { if(e.key === 'Enter') sendAi(); });
+</script>
+{% else %}</main>{% endif %}
+</body>
+</html>

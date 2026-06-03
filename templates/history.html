@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card"><h1>История изменений</h1></section>
+<section class="card table-card"><div class="table-wrap"><table>
+<thead><tr><th>Дата</th><th>Пользователь</th><th>Роль</th><th>Действие</th><th>Объект</th><th>ID</th><th>Детали</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.user_login }}</td><td>{{ r.role }}</td><td>{{ r.action }}</td><td>{{ r.entity }}</td><td>{{ r.entity_id }}</td><td>{{ r.details }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <div class="section-head"><h1>Финансы</h1></div>
+  <div class="stats">
+    <div class="stat"><span>Общая выручка</span><strong>{{ f.revenue|money }}</strong></div>
+    <div class="stat"><span>Общая прибыль</span><strong>{{ f.profit|money }}</strong></div>
+    <div class="stat"><span>Выполненные заказы</span><strong>{{ f.orders|length }}</strong></div>
+  </div>
+</section>
+<section class="two-col">
+  <div class="card"><h2>Прибыль по фруктам</h2><div class="table-wrap"><table><thead><tr><th>Фрукт</th><th>Выручка</th><th>Прибыль</th></tr></thead><tbody>{% for r in f.by_fruit %}<tr><td>{{ r.fruit }}</td><td>{{ r.revenue|money }}</td><td>{{ r.profit|money }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><h2>Прибыль по клиентам</h2><div class="table-wrap"><table><thead><tr><th>Клиент</th><th>Выручка</th><th>Прибыль</th></tr></thead><tbody>{% for r in f.by_client %}<tr><td>{{ r.client }}</td><td>{{ r.revenue|money }}</td><td>{{ r.profit|money }}</td></tr>{% endfor %}</tbody></table></div></div>
+</section>
+<section class="two-col">
+  <div class="card"><h2>Выручка по дням</h2><canvas id="revenueChart"></canvas></div>
+  <div class="card"><h2>Топ клиентов</h2><canvas id="clientChart"></canvas></div>
+</section>
+<section class="card assistant-card">
+  <h2>ИИ-помощник</h2>
+  <div class="assistant-row"><input id="aiInput" placeholder="Например: какой клиент принёс больше всего прибыли?"><button class="btn primary" onclick="askAI()">Спросить</button></div>
+  <div id="aiAnswer" class="ai-answer"></div>
+</section>
+<script>
+const byDateLabels = {{ f.by_date|map(attribute='order_date')|list|tojson }};
+const byDateValues = {{ f.by_date|map(attribute='revenue')|list|tojson }};
+const clientLabels = {{ f.by_client|map(attribute='client')|list|tojson }};
+const clientValues = {{ f.by_client|map(attribute='profit')|list|tojson }};
+new Chart(document.getElementById('revenueChart'), {type:'line', data:{labels:byDateLabels, datasets:[{label:'Выручка', data:byDateValues, tension:.35}]}, options:{responsive:true, plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('clientChart'), {type:'bar', data:{labels:clientLabels.slice(0,7), datasets:[{label:'Прибыль', data:clientValues.slice(0,7)}]}, options:{responsive:true, plugins:{legend:{display:false}}}});
+async function askAI(){
+  const message = document.getElementById('aiInput').value;
+  const res = await fetch('/assistant', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message})});
+  const data = await res.json(); document.getElementById('aiAnswer').textContent = data.answer;
+}
+</script>
+{% endblock %}

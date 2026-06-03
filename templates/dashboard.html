@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h1>Панель управления</h1>
+  <div class="stats">
+    {% if session.role != 'buyer' %}
+    <div class="stat"><span>Выручка</span><strong>{{ f.revenue|money }}</strong></div>
+    <div class="stat"><span>Прибыль</span><strong>{{ f.profit|money }}</strong></div>
+    {% endif %}
+    <div class="stat"><span>Заказы</span><strong>{{ total_orders }}</strong></div>
+    <div class="stat"><span>Поставщики</span><strong>{{ suppliers }}</strong></div>
+    <div class="stat"><span>Ручной разбор</span><strong>{{ manual }}</strong></div>
+  </div>
+</section>
+{% endblock %}

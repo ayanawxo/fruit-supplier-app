@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="login-card single-login">
+  <h1>Авторизация</h1>
+  <form method="post" class="form vertical">
+    <label>Логин<input name="username" required autofocus></label>
+    <label>Пароль<input name="password" type="password" required></label>
+    <button class="btn primary full" type="submit">Войти</button>
+  </form>
+  <div class="hint">
+    <b>Тестовые аккаунты</b><br>
+    buyer / buyer123 — Закупщик<br>
+    sales / sales123 — Менеджер продаж<br>
+    director / director123 — Руководитель
+  </div>
+</section>
+{% endblock %}
